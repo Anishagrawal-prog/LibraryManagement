@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Library Management — Demo</title>
+  <meta name="description" content="Simple Library Management demo (client-side). Add, view and remove books.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --accent:#2563eb;
+      --muted:#6b7280;
+      --danger:#ef4444;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:#0f172a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    .container{
+      max-width:1000px;
+      margin:36px auto;
+      padding:20px;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:20px;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:56px;
+      height:56px;
+      background:linear-gradient(135deg,#60a5fa,#2563eb);
+      border-radius:10px;
+      display:grid;
+      place-items:center;
+      color:white;
+      font-weight:700;
+      font-size:20px;
+      box-shadow:0 6px 18px rgba(37,99,235,0.18);
+    }
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted)}
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 360px;
+      gap:18px;
+      align-items:start;
+    }
+
+    .card{
+      background:var(--card);
+      padding:18px;
+      border-radius:12px;
+      box-shadow:0 6px 18px rgba(15,23,42,0.06);
+    }
+
+    /* Book list */
+    .book{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      padding:10px;
+      border-radius:10px;
+      border:1px solid #eef2ff;
+      margin-bottom:10px;
+    }
+    .cover{
+      width:56px;height:72px;background:#eef2ff;border-radius:6px;display:grid;place-items:center;font-weight:600;color:#2563eb;
+      flex-shrink:0;
+    }
+    .meta{flex:1}
+    .meta h4{margin:0;font-size:15px}
+    .meta p{margin:4px 0 0;color:var(--muted);font-size:13px}
+    .actions button{
+      border:0;background:transparent;color:var(--danger);cursor:pointer;font-weight:600;
+      padding:6px;border-radius:8px;
+    }
+
+    /* form */
+    form label{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+    input[type="text"], input[type="number"]{
+      width:100%;
+      padding:10px 12px;
+      border-radius:8px;border:1px solid #e6edf3;
+      margin-top:6px;font-size:14px;
+    }
+    .btn{
+      display:inline-block;padding:10px 14px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-weight:600;margin-top:12px;cursor:pointer;
+      box-shadow:0 6px 18px rgba(37,99,235,0.12);
+    }
+    .small{font-size:13px;color:var(--muted)}
+
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media (max-width:880px){
+      .grid{grid-template-columns:1fr; }
+      .logo{width:48px;height:48px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">LM</div>
+        <div>
+          <h1>Library Management — Demo</h1>
+          <p class="lead">Add, view and remove books (client-only demo). Use this as a landing page or prototype.</p>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="small">Repository</div>
+        <div style="margin-top:6px">
+          <a href="https://github.com/Anishagrawal-prog/library-managment" target="_blank" rel="noopener" style="text-decoration:none;color:var(--accent);font-weight:600">Open on GitHub</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- left: book list -->
+      <section class="card" id="booksCard">
+        <h3 style="margin-top:0">Books</h3>
+        <p class="small">Saved in your browser's localStorage. Try adding a few books below.</p>
+
+        <div id="booksList" style="margin-top:14px">
+          <!-- JS will populate -->
+        </div>
+
+        <div id="empty" class="small" style="margin-top:12px;color:var(--muted)">No books yet — add one from the right.</div>
+      </section>
+
+      <!-- right: form -->
+      <aside class="card">
+        <h3 style="margin-top:0">Add a Book</h3>
+        <form id="bookForm">
+          <label for="title">Title</label>
+          <input id="title" type="text" placeholder="E.g. Clean Code" required>
+
+          <label for="author">Author</label>
+          <input id="author" type="text" placeholder="E.g. Robert C. Martin" required>
+
+          <label for="year">Year</label>
+          <input id="year" type="number" placeholder="E.g. 2008" min="0">
+
+          <button class="btn" type="submit">Add Book</button>
+        </form>
+
+        <div style="border-top:1px dashed #eef2ff;margin-top:14px;padding-top:12px">
+          <div class="small">Tip: This demo stores data locally in your browser. Clearing site data will remove saved books.</div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="card" style="margin-top:18px">
+      <div class="small">This demo file is free to customize. Rename, style, or connect to a backend as needed.</div>
+    </footer>
+  </div>
+
+  <script>
+    // Simple client-side library manager using localStorage
+    const STORAGE_KEY = 'lm_books_v1';
+
+    function loadBooks(){
+      try {
+        const s = localStorage.getItem(STORAGE_KEY);
+        return s ? JSON.parse(s) : [];
+      } catch(e){ return []; }
+    }
+
+    function saveBooks(list){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function uid(){
+      return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+    }
+
+    function render(){
+      const list = loadBooks();
+      const container = document.getElementById('booksList');
+      const empty = document.getElementById('empty');
+      container.innerHTML = '';
+      if(!list.length){
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+      list.forEach(book => {
+        const item = document.createElement('div');
+        item.className = 'book';
+        item.innerHTML = `
+          <div class="cover">${(book.title||'').charAt(0).toUpperCase()}</div>
+          <div class="meta">
+            <h4>${escapeHtml(book.title)}</h4>
+            <p>${escapeHtml(book.author || 'Unknown')} — ${book.year || ''}</p>
+          </div>
+          <div class="actions">
+            <button data-id="${book.id}" title="Remove">Remove</button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+
+      // attach removal handlers
+      container.querySelectorAll('button[data-id]').forEach(btn=>{
+        btn.addEventListener('click', (ev)=>{
+          const id = btn.getAttribute('data-id');
+          removeBook(id);
+        });
+      });
+    }
+
+    function addBook(book){
+      const list = loadBooks();
+      list.unshift(book);
+      saveBooks(list);
+      render();
+    }
+
+    function removeBook(id){
+      const list = loadBooks().filter(b => b.id !== id);
+      saveBooks(list);
+      render();
+    }
+
+    document.getElementById('bookForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const title = document.getElementById('title').value.trim();
+      const author = document.getElementById('author').value.trim();
+      const year = document.getElementById('year').value.trim();
+      if(!title || !author) return alert('Please provide title and author.');
+      addBook({ id: uid(), title, author, year });
+      // clear
+      this.reset();
+      document.getElementById('title').focus();
+    });
+
+    // safe text escaper
+    function escapeHtml(str = ''){
+      return String(str)
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'",'&#039;');
+    }
+
+    // initial
+    render();
+  </script>
+</body>
+</html>
